@@ -25,12 +25,13 @@ const float near = 0.1f;
 const float far = 100.0f;
 
 /* Shape vertices coordinates with positions, colors, and corrected texCoords */
+/* Colors are white so the quad shows the bound texture untinted */
 float vertices[] = {
     // positions            // colors            // texCoords
-    -0.5f, -0.5f,  0.5f,    1.0f, 0.0f, 0.0f,    0.0f, 0.0f,  // Bottom-left
-     0.5f, -0.5f,  0.5f,    0.0f, 1.0f, 0.0f,    1.0f, 0.0f,  // Bottom-right
-     0.5f,  0.5f,  0.5f,    0.0f, 0.0f, 1.0f,    1.0f, 1.0f,  // Top-right
-    -0.5f,  0.5f,  0.5f,    1.0f, 1.0f, 0.0f,    0.0f, 1.0f,  // Top-left
+    -0.5f, -0.5f,  0.5f,    1.0f, 1.0f, 1.0f,    0.0f, 0.0f,  // Bottom-left
+     0.5f, -0.5f,  0.5f,    1.0f, 1.0f, 1.0f,    1.0f, 0.0f,  // Bottom-right
+     0.5f,  0.5f,  0.5f,    1.0f, 1.0f, 1.0f,    1.0f, 1.0f,  // Top-right
+    -0.5f,  0.5f,  0.5f,    1.0f, 1.0f, 1.0f,    0.0f, 1.0f,  // Top-left
 };
 
 /* Indices for vertices order */
@@ -131,10 +132,21 @@ int main(int argc, char* argv[])
         layout.Push<float>(2);  // texCoords
         va.AddBuffer(vb, layout);
 
-        /* Create texture */
-        Texture texture("res/textures/white.png");
-        texture.Bind();
-         
+        /* Create one texture per assignment output, displayed top-left to bottom-right as:
+           Grayscale, Canny, Halftone, Floyd-Steinberg (per the assignment spec) */
+        Texture texGrayscale("../Grayscale.png");
+        Texture texCanny("../Canny.png");
+        Texture texHalftone("../Haftone.png");
+        Texture texFloydSteinberg("../FloyedSteinberg.png");
+
+        struct Quadrant { Texture* texture; glm::vec2 offset; };
+        Quadrant quadrants[4] = {
+            { &texGrayscale,      glm::vec2(-0.5f,  0.5f) },  // top-left
+            { &texCanny,          glm::vec2( 0.5f,  0.5f) },  // top-right
+            { &texHalftone,       glm::vec2(-0.5f, -0.5f) },  // bottom-left
+            { &texFloydSteinberg, glm::vec2( 0.5f, -0.5f) },  // bottom-right
+        };
+
         /* Create shaders */
         Shader shader("res/shaders/basic.shader");
         shader.Bind();
@@ -165,25 +177,26 @@ int main(int argc, char* argv[])
             /* Initialize uniform color */
             glm::vec4 color = glm::vec4(1.0, 1.0f, 1.0f, 1.0f);
 
-             /* Initialize the model Translate, Rotate and Scale matrices */
-            glm::mat4 trans = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-            glm::mat4 rot = glm::rotate(glm::mat4(1.0f), 0.0f, glm::vec3(1.0f));
-            glm::mat4 scl = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f));
-
-            /* Initialize the MVP matrices */ 
-            glm::mat4 model = trans * rot * scl;
             glm::mat4 view = camera.GetViewMatrix();
             glm::mat4 proj = camera.GetProjectionMatrix();
-            glm::mat4 mvp = proj * view * model;
 
-            /* Update shaders paramters and draw to the screen */
-            shader.Bind();
-            shader.SetUniform4f("u_Color", color);
-            shader.SetUniformMat4f("u_MVP", mvp);
-            shader.SetUniform1i("u_Texture", 0);
-            va.Bind();
-            ib.Bind();
-            GLCall(glDrawElements(GL_TRIANGLES, ib.GetCount(), GL_UNSIGNED_INT, nullptr));
+            /* Draw each of the 4 assignment outputs into its own quadrant of the window */
+            for (const Quadrant& quadrant : quadrants)
+            {
+                glm::mat4 trans = glm::translate(glm::mat4(1.0f), glm::vec3(quadrant.offset, -1.0f));
+                glm::mat4 model = trans;
+                glm::mat4 mvp = proj * view * model;
+
+                quadrant.texture->Bind();
+
+                shader.Bind();
+                shader.SetUniform4f("u_Color", color);
+                shader.SetUniformMat4f("u_MVP", mvp);
+                shader.SetUniform1i("u_Texture", 0);
+                va.Bind();
+                ib.Bind();
+                GLCall(glDrawElements(GL_TRIANGLES, ib.GetCount(), GL_UNSIGNED_INT, nullptr));
+            }
 
             /* Swap front and back buffers */
             glfwSwapBuffers(window);
