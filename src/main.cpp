@@ -55,6 +55,12 @@ void RunImageProcessing()
     unsigned char* grayscale = ImageProcessing::ToGrayscale(rgba, width, height);
     ImageProcessing::SavePNG("../Grayscale.png", grayscale, width, height, 1);
     ImageProcessing::SaveDebugTxt("../Grayscale.txt", grayscale, width, height, 15);
+
+    unsigned char* canny = ImageProcessing::CannyEdgeDetection(grayscale, width, height);
+    ImageProcessing::SavePNG("../Canny.png", canny, width, height, 1);
+    ImageProcessing::SaveDebugTxt("../Canny.txt", canny, width, height, 1);
+    delete[] canny;
+
     delete[] grayscale;
 
     stbi_image_free(rgba);
