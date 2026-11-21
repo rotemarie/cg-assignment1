@@ -266,6 +266,43 @@ namespace ImageProcessing
         return classified;
     }
 
+    unsigned char* Halftone(const unsigned char* gray, int width, int height, int& outWidth, int& outHeight)
+    {
+        static const int bayer[2][2] = {
+            {0, 2},
+            {3, 1}
+        };
+
+        outWidth = width * 2;
+        outHeight = height * 2;
+
+        unsigned char* output = new unsigned char[outWidth * outHeight];
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                unsigned char value = gray[y * width + x];
+
+                /* Writes both output rows (2y and 2y+1) for this input pixel together */
+                for (int by = 0; by < 2; by++)
+                {
+                    for (int bx = 0; bx < 2; bx++)
+                    {
+                        float threshold = (bayer[by][bx] + 0.5f) / 4.0f * 255.0f;
+                        unsigned char outPixel = (value > threshold) ? 255 : 0;
+
+                        int outX = x * 2 + bx;
+                        int outY = y * 2 + by;
+                        output[outY * outWidth + outX] = outPixel;
+                    }
+                }
+            }
+        }
+
+        return output;
+    }
+
     void SavePNG(const std::string& path, const unsigned char* data, int width, int height, int channels)
     {
         stbi_write_png(path.c_str(), width, height, channels, data, width * channels);

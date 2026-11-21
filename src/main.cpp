@@ -61,6 +61,12 @@ void RunImageProcessing()
     ImageProcessing::SaveDebugTxt("../Canny.txt", canny, width, height, 1);
     delete[] canny;
 
+    int halftoneWidth, halftoneHeight;
+    unsigned char* halftone = ImageProcessing::Halftone(grayscale, width, height, halftoneWidth, halftoneHeight);
+    ImageProcessing::SavePNG("../Haftone.png", halftone, halftoneWidth, halftoneHeight, 1);
+    ImageProcessing::SaveDebugTxt("../Halftone.txt", halftone, halftoneWidth, halftoneHeight, 1);
+    delete[] halftone;
+
     delete[] grayscale;
 
     stbi_image_free(rgba);

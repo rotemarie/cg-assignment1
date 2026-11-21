@@ -24,6 +24,9 @@ namespace ImageProcessing
     /* Produces the final binary (0/255) Canny edge map via double thresholding + hysteresis edge tracking */
     unsigned char* CannyEdgeDetection(const unsigned char* gray, int width, int height);
 
+    /* Expands each pixel into a 2x2 black/white block via Bayer ordered dithering. Outputs double the resolution. */
+    unsigned char* Halftone(const unsigned char* gray, int width, int height, int& outWidth, int& outHeight);
+
     void SavePNG(const std::string& path, const unsigned char* data, int width, int height, int channels);
 
     /* Writes comma-separated pixel values, rescaled from 0-255 down to 0-maxValue */
