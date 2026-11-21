@@ -67,6 +67,11 @@ void RunImageProcessing()
     ImageProcessing::SaveDebugTxt("../Halftone.txt", halftone, halftoneWidth, halftoneHeight, 1);
     delete[] halftone;
 
+    unsigned char* floydSteinberg = ImageProcessing::FloydSteinberg(grayscale, width, height);
+    ImageProcessing::SavePNG("../FloyedSteinberg.png", floydSteinberg, width, height, 1);
+    ImageProcessing::SaveDebugTxt("../FloyedSteinberg.txt", floydSteinberg, width, height, 15);
+    delete[] floydSteinberg;
+
     delete[] grayscale;
 
     stbi_image_free(rgba);

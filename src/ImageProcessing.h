@@ -27,6 +27,9 @@ namespace ImageProcessing
     /* Expands each pixel into a 2x2 black/white block via Bayer ordered dithering. Outputs double the resolution. */
     unsigned char* Halftone(const unsigned char* gray, int width, int height, int& outWidth, int& outHeight);
 
+    /* Reduces 256-level grayscale to 16 levels via Floyd-Steinberg error diffusion dithering */
+    unsigned char* FloydSteinberg(const unsigned char* gray, int width, int height);
+
     void SavePNG(const std::string& path, const unsigned char* data, int width, int height, int channels);
 
     /* Writes comma-separated pixel values, rescaled from 0-255 down to 0-maxValue */

@@ -303,6 +303,71 @@ namespace ImageProcessing
         return output;
     }
 
+    unsigned char* FloydSteinberg(const unsigned char* gray, int width, int height)
+    {
+        float* working = new float[width * height];
+        for (int i = 0; i < width * height; i++)
+        {
+            working[i] = static_cast<float>(gray[i]);
+        }
+
+        unsigned char* output = new unsigned char[width * height];
+
+        const int levels = 16;
+        const float step = 255.0f / (levels - 1);
+
+        struct Target { int dx, dy; float weight; };
+        static const Target targets[4] = {
+            { 1, 0, 7.0f / 16.0f},
+            {-1, 1, 3.0f / 16.0f},
+            { 0, 1, 5.0f / 16.0f},
+            { 1, 1, 1.0f / 16.0f}
+        };
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int index = y * width + x;
+                float oldValue = working[index];
+
+                int level = static_cast<int>(std::round(oldValue / step));
+                if (level < 0) level = 0;
+                if (level > levels - 1) level = levels - 1;
+
+                float newValue = level * step;
+                output[index] = Clip(static_cast<int>(std::round(newValue)));
+
+                float error = oldValue - newValue;
+
+                bool valid[4];
+                int validCount = 0;
+                for (int t = 0; t < 4; t++)
+                {
+                    int nx = x + targets[t].dx;
+                    int ny = y + targets[t].dy;
+                    valid[t] = (nx >= 0 && nx < width && ny >= 0 && ny < height);
+                    if (valid[t]) validCount++;
+                }
+
+                if (validCount == 0) continue;
+                bool allValid = (validCount == 4);
+
+                for (int t = 0; t < 4; t++)
+                {
+                    if (!valid[t]) continue;
+                    int nx = x + targets[t].dx;
+                    int ny = y + targets[t].dy;
+                    float share = allValid ? (error * targets[t].weight) : (error / validCount);
+                    working[ny * width + nx] += share;
+                }
+            }
+        }
+
+        delete[] working;
+        return output;
+    }
+
     void SavePNG(const std::string& path, const unsigned char* data, int width, int height, int channels)
     {
         stbi_write_png(path.c_str(), width, height, channels, data, width * channels);
