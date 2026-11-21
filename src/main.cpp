@@ -3,6 +3,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+#include <stb/stb_image.h>
+
 #include <Debugger.h>
 #include <VertexBuffer.h>
 #include <VertexBufferLayout.h>
@@ -11,6 +13,7 @@
 #include <Shader.h>
 #include <Texture.h>
 #include <Camera.h>
+#include <ImageProcessing.h>
 
 #include <iostream>
 
@@ -36,8 +39,31 @@ unsigned int indices[] = {
     2, 3, 0
 };
 
+/* Runs the Assignment 1 image processing pipeline, writing outputs to the project root */
+void RunImageProcessing()
+{
+    stbi_set_flip_vertically_on_load(0);
+
+    int width, height, components;
+    unsigned char* rgba = stbi_load("../Lenna.png", &width, &height, &components, 4);
+    if (!rgba)
+    {
+        std::cout << "Failed to load ../Lenna.png" << std::endl;
+        return;
+    }
+
+    unsigned char* grayscale = ImageProcessing::ToGrayscale(rgba, width, height);
+    ImageProcessing::SavePNG("../Grayscale.png", grayscale, width, height, 1);
+    ImageProcessing::SaveDebugTxt("../Grayscale.txt", grayscale, width, height, 15);
+    delete[] grayscale;
+
+    stbi_image_free(rgba);
+}
+
 int main(int argc, char* argv[])
 {
+    RunImageProcessing();
+
     GLFWwindow* window;
 
     /* Initialize the library */

@@ -1,3 +1,13 @@
 .vscode/*
 bin/*
 !bin/.keep
+.DS_Store
+
+/Grayscale.png
+/Grayscale.txt
+/Canny.png
+/Canny.txt
+/Halftone.png
+/Halftone.txt
+/FloyedSteinberg.png
+/FloyedSteinberg.txt
