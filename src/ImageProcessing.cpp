@@ -190,7 +190,7 @@ namespace ImageProcessing
         return suppressed;
     }
 
-    unsigned char* CannyEdgeDetection(const unsigned char* gray, int width, int height)
+    unsigned char* CannyEdgeDetection(const unsigned char* gray, int width, int height, float highRatio, float lowRatioOfHigh)
     {
         unsigned char* blurred = GaussianBlur(gray, width, height);
 
@@ -209,8 +209,8 @@ namespace ImageProcessing
             if (suppressed[i] > maxMagnitude) maxMagnitude = suppressed[i];
         }
 
-        float highThreshold = 0.15f * maxMagnitude;
-        float lowThreshold = 0.4f * highThreshold;
+        float highThreshold = highRatio * maxMagnitude;
+        float lowThreshold = lowRatioOfHigh * highThreshold;
 
         const unsigned char STRONG = 255;
         const unsigned char WEAK = 100;
@@ -366,6 +366,21 @@ namespace ImageProcessing
 
         delete[] working;
         return output;
+    }
+
+    unsigned char* ToRGBA(const unsigned char* gray, int width, int height)
+    {
+        unsigned char* rgba = new unsigned char[width * height * 4];
+
+        for (int i = 0; i < width * height; i++)
+        {
+            rgba[i * 4 + 0] = gray[i];
+            rgba[i * 4 + 1] = gray[i];
+            rgba[i * 4 + 2] = gray[i];
+            rgba[i * 4 + 3] = 255;
+        }
+
+        return rgba;
     }
 
     void SavePNG(const std::string& path, const unsigned char* data, int width, int height, int channels)

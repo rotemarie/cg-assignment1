@@ -57,3 +57,25 @@ void Texture::Unbind() const
 {
     GLCall(glBindTexture(GL_TEXTURE_2D, 0));
 }
+
+void Texture::Update(const unsigned char* rgba)
+{
+    // Flip vertically to match the bottom-up convention used by stbi_set_flip_vertically_on_load(1)
+    unsigned char* flipped = new unsigned char[m_Width * m_Height * 4];
+    for (int y = 0; y < m_Height; y++)
+    {
+        const unsigned char* srcRow = rgba + (m_Height - 1 - y) * m_Width * 4;
+        unsigned char* dstRow = flipped + y * m_Width * 4;
+        for (int i = 0; i < m_Width * 4; i++)
+        {
+            dstRow[i] = srcRow[i];
+        }
+    }
+
+    GLCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
+    GLCall(glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_Width, m_Height, GL_RGBA, GL_UNSIGNED_BYTE, flipped));
+    GLCall(glGenerateMipmap(GL_TEXTURE_2D));
+    GLCall(glBindTexture(GL_TEXTURE_2D, 0));
+
+    delete[] flipped;
+}

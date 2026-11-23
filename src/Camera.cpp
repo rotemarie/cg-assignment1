@@ -27,16 +27,10 @@ void KeyCallback(GLFWwindow* window, int key, int scanCode, int action, int mods
         switch (key)
         {
             case GLFW_KEY_UP:
-                std::cout << "UP Pressed" << std::endl;
-                break;
             case GLFW_KEY_DOWN:
-                std::cout << "DOWN Pressed" << std::endl;
-                break;
             case GLFW_KEY_LEFT:
-                std::cout << "LEFT Pressed" << std::endl;
-                break;
             case GLFW_KEY_RIGHT:
-                std::cout << "RIGHT Pressed" << std::endl;
+                if (camera->OnArrowKey) camera->OnArrowKey(key);
                 break;
             default:
                 break;

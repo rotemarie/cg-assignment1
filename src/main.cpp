@@ -40,8 +40,9 @@ unsigned int indices[] = {
     2, 3, 0
 };
 
-/* Runs the Assignment 1 image processing pipeline, writing outputs to the project root */
-void RunImageProcessing()
+/* Runs the Assignment 1 image processing pipeline, writing outputs to the project root.
+   Returns the grayscale buffer (caller owns it - needed afterwards for live Canny re-runs). */
+unsigned char* RunImageProcessing(int& outWidth, int& outHeight)
 {
     stbi_set_flip_vertically_on_load(0);
 
@@ -50,7 +51,7 @@ void RunImageProcessing()
     if (!rgba)
     {
         std::cout << "Failed to load ../Lenna.png" << std::endl;
-        return;
+        return nullptr;
     }
 
     unsigned char* grayscale = ImageProcessing::ToGrayscale(rgba, width, height);
@@ -73,14 +74,24 @@ void RunImageProcessing()
     ImageProcessing::SaveDebugTxt("../FloyedSteinberg.txt", floydSteinberg, width, height, 15);
     delete[] floydSteinberg;
 
-    delete[] grayscale;
-
     stbi_image_free(rgba);
+
+    outWidth = width;
+    outHeight = height;
+    return grayscale;
+}
+
+static float Clamp(float value, float min, float max)
+{
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
 }
 
 int main(int argc, char* argv[])
 {
-    RunImageProcessing();
+    int imgWidth, imgHeight;
+    unsigned char* grayscaleBuffer = RunImageProcessing(imgWidth, imgHeight);
 
     GLFWwindow* window;
 
@@ -165,6 +176,39 @@ int main(int argc, char* argv[])
         camera.SetOrthographic(near, far);
         camera.EnableInputs(window);
 
+        /* "Impress me": live-adjustable Canny thresholds.
+           Up/Down change the strong-edge threshold (as a ratio of the max gradient magnitude);
+           Left/Right change the weak-edge threshold (as a ratio of the strong threshold).
+           Re-runs Canny end-to-end on every change and pushes the result straight into the GPU texture. */
+        float highRatio = 0.15f;
+        float lowRatioOfHigh = 0.4f;
+
+        auto RecomputeCanny = [&]()
+        {
+            unsigned char* canny = ImageProcessing::CannyEdgeDetection(grayscaleBuffer, imgWidth, imgHeight, highRatio, lowRatioOfHigh);
+            unsigned char* cannyRGBA = ImageProcessing::ToRGBA(canny, imgWidth, imgHeight);
+            texCanny.Update(cannyRGBA);
+            delete[] cannyRGBA;
+            delete[] canny;
+
+            std::cout << "Canny thresholds -> high ratio: " << highRatio << ", low/high ratio: " << lowRatioOfHigh << std::endl;
+        };
+
+        camera.OnArrowKey = [&](int key)
+        {
+            switch (key)
+            {
+                case GLFW_KEY_UP:    highRatio = Clamp(highRatio + 0.01f, 0.01f, 0.9f); break;
+                case GLFW_KEY_DOWN:  highRatio = Clamp(highRatio - 0.01f, 0.01f, 0.9f); break;
+                case GLFW_KEY_RIGHT: lowRatioOfHigh = Clamp(lowRatioOfHigh + 0.02f, 0.05f, 0.95f); break;
+                case GLFW_KEY_LEFT:  lowRatioOfHigh = Clamp(lowRatioOfHigh - 0.02f, 0.05f, 0.95f); break;
+                default: return;
+            }
+            RecomputeCanny();
+        };
+
+        std::cout << "Controls: Up/Down = Canny high threshold, Left/Right = Canny low/high ratio" << std::endl;
+
         /* Loop until the user closes the window */
         while (!glfwWindowShouldClose(window))
         {
@@ -205,6 +249,8 @@ int main(int argc, char* argv[])
             glfwPollEvents();
         }
     }
+
+    delete[] grayscaleBuffer;
 
     glfwTerminate();
     return 0;

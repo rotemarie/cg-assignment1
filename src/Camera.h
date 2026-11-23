@@ -13,6 +13,8 @@
 #include <Debugger.h>
 #include <Shader.h>
 
+#include <functional>
+
 class Camera
 {
     private:
@@ -42,6 +44,9 @@ class Camera
         double m_OldMouseY = 0.0;
         double m_NewMouseX = 0.0;
         double m_NewMouseY = 0.0;
+
+        /* Set by the application to react to arrow key presses (e.g. GLFW_KEY_UP) */
+        std::function<void(int key)> OnArrowKey;
     public:
         Camera(int width, int height)
             : m_Width(width), m_Height(height) {};
