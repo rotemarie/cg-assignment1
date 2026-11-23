@@ -180,7 +180,7 @@ int main(int argc, char* argv[])
            Up/Down change the strong-edge threshold (as a ratio of the max gradient magnitude);
            Left/Right change the weak-edge threshold (as a ratio of the strong threshold).
            Re-runs Canny end-to-end on every change and pushes the result straight into the GPU texture. */
-        float highRatio = 0.15f;
+        float highRatio = 0.3f;
         float lowRatioOfHigh = 0.4f;
 
         auto RecomputeCanny = [&]()

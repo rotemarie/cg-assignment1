@@ -24,7 +24,7 @@ namespace ImageProcessing
     /* Produces the final binary (0/255) Canny edge map via double thresholding + hysteresis edge tracking.
        highRatio sets the strong-edge threshold as a fraction of the image's max gradient magnitude;
        lowRatioOfHigh sets the weak-edge threshold as a fraction of the (already computed) high threshold. */
-    unsigned char* CannyEdgeDetection(const unsigned char* gray, int width, int height, float highRatio = 0.15f, float lowRatioOfHigh = 0.4f);
+    unsigned char* CannyEdgeDetection(const unsigned char* gray, int width, int height, float highRatio = 0.3f, float lowRatioOfHigh = 0.4f);
 
     /* Expands each pixel into a 2x2 black/white block via Bayer ordered dithering. Outputs double the resolution. */
     unsigned char* Halftone(const unsigned char* gray, int width, int height, int& outWidth, int& outHeight);
