@@ -3,13 +3,5 @@ bin/*
 !bin/.keep
 .DS_Store
 
-/Grayscale.png
-/Grayscale.txt
-/Canny.png
-/Canny.txt
-/Haftone.png
-/Halftone.txt
-/FloyedSteinberg.png
-/FloyedSteinberg.txt
 
 /Assignment1-Walkthrough.md
